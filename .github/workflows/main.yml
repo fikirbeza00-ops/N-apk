@@ -20,20 +20,37 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: gradle
 
-      # The ubuntu-latest runner already ships with the Android SDK
-      # (ANDROID_HOME). No third-party setup action is needed.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
       - name: Accept all Android SDK licenses
         run: |
           set +o pipefail
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x ./gradlew
+      - name: Locate Android project
+        id: proj
+        run: |
+          f=$(find . -maxdepth 3 \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          if [ -z "$f" ]; then
+            echo "No settings.gradle or settings.gradle.kts found. Is the Android project committed?"
+            find . -maxdepth 2 -not -path './.git*' | head -n 50
+            exit 1
+          fi
+          echo "dir=$(dirname "$f")" >> "$GITHUB_OUTPUT"
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: |
+          if [ -f ./gradlew ]; then
+            chmod +x ./gradlew
+            ./gradlew assembleDebug --stacktrace
+          else
+            gradle assembleDebug --stacktrace
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
