@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -26,10 +27,6 @@ jobs:
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          # የሚያስፈልጉህን API level እና build-tools እንደ ፕሮጀክትህ ማስተካከል ትችላለህ
-          api-level: 34
-          build-tools: '34.0.0'
 
       - name: Accept all Android SDK licenses
         run: |
@@ -46,3 +43,5 @@ jobs:
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+አሁን ይህንን 'Commit changes' ብለህ አስቀምጠውና እንደገና ሞክረን ውጤቱን ንገረኝ።
