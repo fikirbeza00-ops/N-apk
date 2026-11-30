@@ -43,5 +43,3 @@ jobs:
         with:
           name: app-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-
-አሁን ይህንን 'Commit changes' ብለህ አስቀምጠውና እንደገና ሞክረን ውጤቱን ንገረኝ።
